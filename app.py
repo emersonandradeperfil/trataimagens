@@ -164,7 +164,7 @@ def listar_imagens(pasta_origem: str, pasta_saida: str) -> list[str]:
 class OrganizadorApp:
     def __init__(self, root: tk.Tk):
         self.root = root
-        self.root.title("Organizador e Conversor WebP com Gemini")
+        self.root.title("Trata Imagens")
         self.root.geometry("760x560")
         self.root.minsize(680, 500)
 
@@ -177,12 +177,12 @@ class OrganizadorApp:
         frame_topo = ttk.LabelFrame(self.root, text="Pastas", padding=10)
         frame_topo.pack(fill="x", **pad)
 
-        ttk.Label(frame_topo, text="Pasta com fotos originais:").grid(row=0, column=0, sticky="w", pady=3)
+        ttk.Label(frame_topo, text="Carregar:").grid(row=0, column=0, sticky="w", pady=3)
         self.var_origem = tk.StringVar()
         ttk.Entry(frame_topo, textvariable=self.var_origem).grid(row=0, column=1, sticky="ew", padx=6, pady=3)
         ttk.Button(frame_topo, text="Escolher...", command=self._escolher_origem).grid(row=0, column=2, pady=3)
 
-        ttk.Label(frame_topo, text="Pasta de saída (opcional):").grid(row=1, column=0, sticky="w", pady=3)
+        ttk.Label(frame_topo, text="Salvar:").grid(row=1, column=0, sticky="w", pady=3)
         self.var_saida = tk.StringVar()
         ttk.Entry(frame_topo, textvariable=self.var_saida).grid(row=1, column=1, sticky="ew", padx=6, pady=3)
         ttk.Button(frame_topo, text="Escolher...", command=self._escolher_saida).grid(row=1, column=2, pady=3)
