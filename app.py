@@ -172,7 +172,7 @@ def listar_imagens(pasta_origem: str, pasta_saida: str) -> list[str]:
 class OrganizadorApp:
     def __init__(self, root: tk.Tk):
         self.root = root
-        self.root.title("Trata Imagens")
+        self.root.title("TrataImagens")
         self.root.geometry("760x580")
         self.root.minsize(680, 520)
 
