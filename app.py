@@ -49,6 +49,14 @@ Regras:
 """
 
 
+def calcular_saida_padrao(pasta_origem: str, nome_pasta_saida: str = "tratadas") -> str:
+    origem_limpa = os.path.abspath(pasta_origem)
+    pasta_pai = os.path.dirname(origem_limpa)
+    # Se estiver na raiz de um drive (ex: C:\), usa a própria pasta
+    base_saida = pasta_pai if pasta_pai and pasta_pai != origem_limpa else origem_limpa
+    return os.path.join(base_saida, nome_pasta_saida)
+
+
 def limpar_nome_pasta(nome: str) -> str:
     texto = (nome or "Outros").strip()
     if not texto:
@@ -165,10 +173,11 @@ class OrganizadorApp:
     def __init__(self, root: tk.Tk):
         self.root = root
         self.root.title("Trata Imagens")
-        self.root.geometry("760x560")
-        self.root.minsize(680, 500)
+        self.root.geometry("760x580")
+        self.root.minsize(680, 520)
 
         self.processando = False
+        self._ultima_saida_sugerida = ""
         self._montar_ui()
 
     def _montar_ui(self):
@@ -209,7 +218,10 @@ class OrganizadorApp:
         self.btn_iniciar = ttk.Button(frame_acoes, text="Iniciar Tratamento e Organização", command=self._iniciar)
         self.btn_iniciar.pack(side="left")
 
-        self.lbl_status = ttk.Label(frame_acoes, text="Pronto.")
+        self.btn_limpar = ttk.Button(frame_acoes, text="Limpar log", command=self._limpar_log)
+        self.btn_limpar.pack(side="left", padx=(8, 0))
+
+        self.lbl_status = ttk.Label(frame_acoes, text="")
         self.lbl_status.pack(side="left", padx=12)
 
         self.barra = ttk.Progressbar(self.root, mode="determinate")
@@ -230,15 +242,29 @@ class OrganizadorApp:
 
         self.root.after(0, _append)
 
+    def _limpar_log(self):
+        if self.processando:
+            return
+        self.txt_log.configure(state="normal")
+        self.txt_log.delete("1.0", "end")
+        self.txt_log.configure(state="disabled")
+        self.barra.configure(value=0)
+        self.lbl_status.configure(text="Pronto.")
+
     def _escolher_origem(self):
         pasta = filedialog.askdirectory(title="Selecione a pasta com as fotos do imóvel")
         if pasta:
             self.var_origem.set(pasta)
-            if not self.var_saida.get().strip():
-                self.var_saida.set(os.path.join(pasta, "tratadas_webp"))
+            sugerida = calcular_saida_padrao(pasta, "tratadas")
+            saida_atual = self.var_saida.get().strip()
+            # Atualiza automaticamente se estiver vazio ou se ainda for a sugestão anterior
+            if not saida_atual or saida_atual == self._ultima_saida_sugerida:
+                self.var_saida.set(sugerida)
+            self._ultima_saida_sugerida = sugerida
 
     def _escolher_saida(self):
-        pasta = filedialog.askdirectory(title="Selecione onde salvar as pastas por cômodo")
+        inicial = self.var_saida.get().strip() or os.path.dirname(self.var_origem.get().strip() or os.getcwd())
+        pasta = filedialog.askdirectory(initialdir=inicial, title="Selecione onde salvar as pastas por cômodo")
         if pasta:
             self.var_saida.set(pasta)
 
@@ -256,7 +282,7 @@ class OrganizadorApp:
             messagebox.showwarning("Pasta inválida", "Selecione uma pasta de origem válida.")
             return
 
-        pasta_saida = self.var_saida.get().strip() or os.path.join(pasta_origem, "tratadas_webp")
+        pasta_saida = self.var_saida.get().strip() or calcular_saida_padrao(pasta_origem, "tratadas")
 
         try:
             largura_max = int(self.var_largura.get().strip() or "1600")
@@ -273,6 +299,7 @@ class OrganizadorApp:
 
         self.processando = True
         self.btn_iniciar.configure(state="disabled")
+        self.btn_limpar.configure(state="disabled")
         self.txt_log.configure(state="normal")
         self.txt_log.delete("1.0", "end")
         self.txt_log.configure(state="disabled")
@@ -340,7 +367,8 @@ class OrganizadorApp:
         finally:
             self.processando = False
             self.root.after(0, lambda: self.btn_iniciar.configure(state="normal"))
-            self.root.after(0, lambda: self.lbl_status.configure(text="Finalizado."))
+            self.root.after(0, lambda: self.btn_limpar.configure(state="normal"))
+            self.root.after(0, lambda: self.lbl_status.configure(text="Concluído"))
 
 
 if __name__ == "__main__":
