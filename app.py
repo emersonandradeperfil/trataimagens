@@ -501,7 +501,7 @@ class OrganizadorApp:
 
         self.btn_gerar_json = ttk.Button(
             frame_acoes_json,
-            text="Gerar JSON Padronizado",
+            text="Gerar JSON",
             command=self._iniciar_geracao_json,
         )
         self.btn_gerar_json.pack(side="left")
@@ -513,10 +513,10 @@ class OrganizadorApp:
         ).pack(side="left", padx=(12, 8))
 
         ttk.Button(
-            frame_acoes_json,
-            text="Copiar JSON",
-            command=self._copiar_json,
-        ).pack(side="right")
+                    frame_acoes_json,
+                    text="Limpar",
+                    command=self._limpar_ficha,
+                ).pack(side="right")
 
         ttk.Button(
             frame_acoes_json,
@@ -525,10 +525,10 @@ class OrganizadorApp:
         ).pack(side="right", padx=(0, 6))
 
         ttk.Button(
-            frame_acoes_json,
-            text="Limpar",
-            command=self._limpar_ficha,
-        ).pack(side="right", padx=(0, 6))
+                    frame_acoes_json,
+                    text="Copiar JSON",
+                    command=self._copiar_json,
+                ).pack(side="right", padx=(0, 6))        
 
         self.lbl_status_json = ttk.Label(frame_acoes_json, text="")
         self.lbl_status_json.pack(side="left", padx=8)
